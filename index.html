@@ -5,323 +5,244 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0a0915">
-<title>Brian Maps Runner — Telegram</title>
+<meta name="theme-color" content="#08070f">
+<title>Brian Maps Runner — Telegram Vertical</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg-page: #08070f;
-    --bg-panel: #121022;
-    --bg-card: #1a1633;
+    --bg: #08070f;
+    --panel: #121022;
     --border: #3a2a7a;
-    --text: #ffffff;
     --muted: #b9a8ff;
     --accent: #ff5ecd;
     --accent2: #5ce1ff;
     --gold: #ffe066;
-    --safe-top: env(safe-area-inset-top, 0px);
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --tg-top: env(safe-area-inset-top, 0px);
+    --tg-bottom: env(safe-area-inset-bottom, 0px);
   }
   * {
     margin: 0; padding: 0; box-sizing: border-box;
     font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    user-select: none;
-    -webkit-user-select: none;
+    user-select: none; -webkit-user-select: none;
   }
   html, body {
-    width: 100%;
-    height: 100%;
-    background: var(--bg-page);
-    color: var(--text);
-    overflow: hidden;
-    overscroll-behavior: none;
+    width: 100%; height: 100%;
+    background: var(--bg); color: #fff;
+    overflow: hidden; overscroll-behavior: none;
     touch-action: manipulation;
   }
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: var(--safe-top) 0 var(--safe-bottom);
-  }
-
-  /* Главный вертикальный контейнер приложения */
   #app {
-    width: 100%;
-    max-width: 560px;
-    height: 100%;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-page);
     position: relative;
-    overflow: hidden;
-    padding: 6px;
+    width: 100%; max-width: 560px;
+    height: 100%; height: 100dvh;
+    margin: 0 auto;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+    padding: calc(var(--tg-top) + 4px) 6px calc(var(--tg-bottom) + 6px);
     gap: 6px;
+    overflow: hidden;
   }
 
-  /* ---------- Игровая область (canvas) ---------- */
+  /* ---------- Игровая сцена ---------- */
   #stage {
     position: relative;
-    width: 100%;
     flex: 1 1 auto;
     min-height: 0;
+    width: 100%;
     border-radius: 16px;
     overflow: hidden;
-    background: #120a2e;
-    box-shadow: 0 0 0 2px #3a2a7a inset, 0 6px 24px rgba(0,0,0,.6);
+    background: #0d0a1e;
+    box-shadow: 0 0 0 2px #2e2463 inset, 0 8px 30px rgba(0,0,0,.65);
   }
   canvas {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: 100%; height: 100%;
     touch-action: none;
   }
 
-  /* ---------- HUD ---------- */
+  /* ---------- HUD (опущен ниже кнопки «Закрыть») ---------- */
   #hud {
     position: absolute;
-    top: 0; left: 0; right: 0;
-    padding: 8px 10px;
+    top: 54px; left: 10px; right: 10px;
     display: none;
     flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    gap: 4px;
     z-index: 4;
     pointer-events: none;
-    text-shadow: 0 2px 6px rgba(0,0,0,.85);
+    text-shadow: 0 2px 6px rgba(0,0,0,.9);
   }
   #hud.show { display: flex; }
   .hudRow {
+    width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    padding: 0 4px;
   }
   .hudScore {
-    font-weight: 900;
-    font-size: 18px;
-    color: #fff;
+    font-weight: 900; font-size: 16px;
+    background: rgba(10,8,25,.65);
+    padding: 3px 10px; border-radius: 10px;
+    border: 1px solid rgba(124,92,255,.35);
   }
   .hudScore span { color: var(--gold); }
   .hudLives {
-    font-size: 17px;
-    letter-spacing: 1px;
-    white-space: nowrap;
+    font-size: 15px; letter-spacing: 1px;
+    background: rgba(10,8,25,.65);
+    padding: 3px 8px; border-radius: 10px;
+    border: 1px solid rgba(124,92,255,.35);
   }
-  #combo {
-    font-size: 11px;
-    color: var(--accent2);
-    font-weight: 800;
-    margin-left: 6px;
-  }
+  #combo { font-size: 11px; color: var(--accent2); margin-left: 4px; }
   #themeBadge {
-    align-self: center;
-    max-width: 96%;
-    background: rgba(10,8,25,.82);
-    border: 1px solid rgba(124,92,255,.55);
+    max-width: 92%;
+    background: rgba(10,8,25,.72);
+    border: 1px solid rgba(124,92,255,.5);
     color: #cbb8ff;
-    padding: 3px 12px;
+    padding: 3px 11px;
     border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 10px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     display: none;
   }
   #themeBadge.show { display: block; }
 
   .hint {
     position: absolute;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(10,8,25,.82);
+    border: 1px solid rgba(124,92,255,.45);
     color: #e0d4ff;
-    font-size: 12px;
-    font-weight: 600;
-    background: rgba(10,8,25,.8);
-    border: 1px solid rgba(124,92,255,.4);
-    padding: 5px 12px;
-    border-radius: 10px;
-    z-index: 4;
-    display: none;
-    max-width: 92%;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 12px; border-radius: 10px;
+    z-index: 4; display: none;
+    max-width: 92%; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .hint.show { display: block; }
 
-  /* ---------- Панель кнопок ПОД игрой ---------- */
+  /* ---------- Кнопки под сценой ---------- */
   #controls {
     flex: 0 0 auto;
     display: none;
-    flex-direction: column;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 6px;
-    padding: 2px 0;
+    padding: 2px 0 0;
   }
-  #controls.show { display: flex; }
+  #controls.show { display: grid; }
   .ctrlBtn {
-    width: 100%;
-    cursor: pointer;
-    border: none;
-    outline: none;
-    padding: 11px 12px;
-    font-size: 15px;
-    font-weight: 900;
-    color: #fff;
-    border-radius: 12px;
-    letter-spacing: .4px;
-    box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 2px 12px rgba(0,0,0,.35);
-    transition: transform .06s, filter .1s;
+    cursor: pointer; border: none; outline: none;
+    padding: 11px 4px;
+    font-size: 12px; font-weight: 900;
+    color: #fff; border-radius: 12px;
+    letter-spacing: .2px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.45);
+    transition: transform .06s;
     touch-action: manipulation;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    line-height: 1.1;
+    text-align: center;
   }
+  .ctrlBtn .emoji { font-size: 18px; line-height: 1; }
   .ctrlBtn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
-  .ctrlBtn:disabled { filter: grayscale(.8) brightness(.55); cursor: default; }
+  .ctrlBtn:disabled { filter: grayscale(.8) brightness(.55); }
   .btn-cook { background: linear-gradient(135deg, #ff8a3d, #ff3d77); }
   .btn-horror { background: linear-gradient(135deg, #8a2be2, #3a3ab8); }
   .btn-jump { background: linear-gradient(135deg, #28c76f, #0f9b4f); }
 
-  /* Если экран широкий / повернули телефон — кнопки в ряд */
-  @media (orientation: landscape) and (max-height: 520px) {
-    #app {
-      max-width: 100%;
-      flex-direction: row;
-      align-items: stretch;
-      padding: 6px;
-      gap: 8px;
-    }
-    #stage { flex: 1 1 auto; height: 100%; }
-    #controls {
-      flex: 0 0 170px;
-      justify-content: center;
-      padding: 0;
-    }
-    .ctrlBtn { padding: 14px 8px; font-size: 13px; }
-    #hud { padding: 6px 8px; }
-    .hudScore { font-size: 15px; }
-  }
-
-  /* ---------- Экраны (меню, рекорды, game over) ---------- */
+  /* ---------- Экраны ---------- */
   .screen {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 8px; padding: 18px;
     background: radial-gradient(circle at 50% 25%, #2b1d5e, #0d0d1a 85%);
-    color: #fff;
     text-align: center;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
   .screen.hidden { display: none; }
-
   .title {
-    font-size: clamp(28px, 8vw, 42px);
-    font-weight: 900;
-    letter-spacing: 2px;
-    line-height: 1.1;
+    font-size: clamp(26px, 8vw, 40px);
+    font-weight: 900; letter-spacing: 2px; line-height: 1.1;
     background: linear-gradient(90deg, #ff5ecd, #7c5cff, #5ce1ff);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 0 0 30px rgba(124,92,255,.45);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .subtitle {
-    color: var(--muted);
-    font-size: 14px;
-    margin-bottom: 12px;
-  }
-
+  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
   .btn {
-    cursor: pointer;
-    border: none;
-    outline: none;
-    width: min(100%, 300px);
-    padding: 14px 20px;
-    font-size: 17px;
-    font-weight: 800;
-    color: #fff;
+    cursor: pointer; border: none; outline: none;
+    width: min(100%, 280px);
+    padding: 13px 18px;
+    font-size: 16px; font-weight: 800; color: #fff;
     border-radius: 14px;
     background: linear-gradient(135deg, #7c5cff, #ff5ecd);
-    box-shadow: 0 5px 0 #4a2ea8, 0 0 22px rgba(255,94,205,.4);
-    transition: transform .07s, box-shadow .07s, filter .1s;
-    letter-spacing: .5px;
+    box-shadow: 0 5px 0 #4a2ea8, 0 0 20px rgba(255,94,205,.35);
+    transition: transform .07s;
     touch-action: manipulation;
-    min-height: 48px;
+    min-height: 46px;
   }
-  .btn:hover { filter: brightness(1.1); }
   .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #4a2ea8; }
-  .btn.small {
-    font-size: 15px;
-    padding: 11px 16px;
-    min-height: 42px;
-  }
+  .btn.small { font-size: 14px; padding: 10px 14px; min-height: 40px; }
 
   .recordsBox {
-    width: min(100%, 380px);
-    max-height: 52vh;
-    overflow-y: auto;
+    width: min(100%, 340px);
+    max-height: 46vh; overflow-y: auto;
     background: rgba(20,15,45,.9);
     border: 2px solid var(--border);
     border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px;
+    margin-bottom: 6px;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { color: #8fd4ff; padding: 6px 8px; border-bottom: 2px solid var(--border); font-size: 12px; }
-  td { padding: 6px 8px; border-bottom: 1px solid rgba(124,92,255,.18); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { color: #8fd4ff; padding: 5px 6px; border-bottom: 2px solid var(--border); font-size: 11px; }
+  td { padding: 5px 6px; border-bottom: 1px solid rgba(124,92,255,.18); }
   tr:first-child td { color: var(--gold); font-weight: 800; }
-  .empty { color: #7a6fb0; font-style: italic; padding: 18px 8px; }
+  .empty { color: #7a6fb0; font-style: italic; padding: 16px 6px; }
 
-  .gameover-title {
-    font-size: clamp(28px, 8vw, 40px);
-    font-weight: 900;
-    color: #ff4d6d;
-    text-shadow: 0 0 22px rgba(255,77,109,.6);
-  }
-  .score-line { font-size: 20px; color: var(--gold); font-weight: 800; }
-  .best-line { font-size: 14px; color: #9f8cff; margin-bottom: 6px; }
-
+  .gameover-title { font-size: clamp(26px, 8vw, 38px); font-weight: 900; color: #ff4d6d; }
+  .score-line { font-size: 19px; color: var(--gold); font-weight: 800; }
+  .best-line { font-size: 13px; color: #9f8cff; margin-bottom: 4px; }
   input[type=text] {
-    width: min(100%, 280px);
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    background: #1a1435;
-    color: #fff;
-    font-size: 16px; /* 16px+ чтобы iOS не зумил при фокусе */
-    text-align: center;
-    outline: none;
+    width: min(100%, 260px);
+    padding: 11px 12px;
+    border-radius: 12px; border: 2px solid var(--border);
+    background: #1a1435; color: #fff;
+    font-size: 16px; text-align: center; outline: none;
   }
   input[type=text]:focus { border-color: var(--accent); }
 
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  /* Ландшафт: сцена слева, кнопки справа */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #app {
+      max-width: 100%;
+      flex-direction: row;
+      align-items: stretch;
+      padding: calc(var(--tg-top) + 4px) 6px calc(var(--tg-bottom) + 4px);
+    }
+    #stage { flex: 1 1 auto; height: 100%; }
+    #controls {
+      flex: 0 0 140px;
+      display: none;
+      grid-template-columns: 1fr;
+      align-content: center;
+    }
+    #controls.show { display: grid; }
+    .ctrlBtn { min-height: 48px; padding: 8px 4px; font-size: 11px; }
+    #hud { top: 42px; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- Игровое поле -->
   <div id="stage">
-    <canvas id="cv" width="960" height="540"></canvas>
+    <canvas id="cv"></canvas>
 
-    <!-- HUD -->
     <div id="hud">
       <div class="hudRow">
         <div class="hudScore">Очки: <span id="scoreVal">0</span><span id="combo"></span></div>
@@ -332,7 +253,7 @@
 
     <div class="hint" id="hint">Нажимай правильную кнопку!</div>
 
-    <!-- Главное меню -->
+    <!-- Меню -->
     <div class="screen" id="menuScreen">
       <div class="title">BRIAN MAPS</div>
       <div class="subtitle">Беги, Брайан, беги! 🏃‍♂️</div>
@@ -340,14 +261,14 @@
       <button class="btn small" id="btnRecords">🏆 ТАБЛИЦА РЕКОРДОВ</button>
     </div>
 
-    <!-- Таблица рекордов -->
+    <!-- Рекорды -->
     <div class="screen hidden" id="recordsScreen">
-      <div class="title" style="font-size:clamp(22px,6vw,32px);">🏆 РЕКОРДЫ</div>
+      <div class="title" style="font-size:clamp(20px,6vw,30px);">🏆 РЕКОРДЫ</div>
       <div class="recordsBox" id="recordsBox"></div>
       <button class="btn small" id="btnBack">← НАЗАД</button>
     </div>
 
-    <!-- Экран проигрыша -->
+    <!-- Проигрыш -->
     <div class="screen hidden" id="overScreen">
       <div class="gameover-title">GAME OVER</div>
       <div class="score-line">Очки: <span id="finalScore">0</span></div>
@@ -359,18 +280,17 @@
     </div>
   </div>
 
-  <!-- Кнопки управления ПОД канвасом -->
   <div id="controls">
-    <button class="ctrlBtn btn-jump"   id="btnJump">🦘 ПРЫЖОК</button>
-    <button class="ctrlBtn btn-cook"   id="btnCook">🍳 ДАНИЛ ГОТОВИТ</button>
-    <button class="ctrlBtn btn-horror" id="btnHorror">👻 ПРОЙТИ УЖАСТИК</button>
+    <button class="ctrlBtn btn-jump"   id="btnJump"><span class="emoji">🦘</span>ПРЫЖОК</button>
+    <button class="ctrlBtn btn-cook"   id="btnCook"><span class="emoji">🍳</span>ДАНИЛ ГОТОВИТ</button>
+    <button class="ctrlBtn btn-horror" id="btnHorror"><span class="emoji">👻</span>ПРОЙТИ УЖАСТИК</button>
   </div>
 
 </div>
 
 <script>
 /* ============================================================
-   ИНИЦИАЛИЗАЦИЯ TELEGRAM WEBAPP
+   TELEGRAM WEBAPP
    ============================================================ */
 let tg = null;
 try {
@@ -381,6 +301,28 @@ try {
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
   }
 } catch(e) {}
+
+function applyTgInsets() {
+  let top = 0, bottom = 0;
+  try {
+    if (tg) {
+      if (tg.contentSafeAreaInset) top = Math.max(top, tg.contentSafeAreaInset.top || 0);
+      if (tg.safeAreaInset) top = Math.max(top, tg.safeAreaInset.top || 0);
+      if (tg.safeAreaInset) bottom = Math.max(bottom, tg.safeAreaInset.bottom || 0);
+    }
+  } catch(e) {}
+  // Дополнительный запас под верхнюю панель Telegram в мобильном браузере
+  const extraTop = 44;
+  document.documentElement.style.setProperty('--tg-top', (top + extraTop) + 'px');
+  document.documentElement.style.setProperty('--tg-bottom', bottom + 'px');
+}
+applyTgInsets();
+if (tg && tg.onEvent) {
+  tg.onEvent('viewportChanged', applyTgInsets);
+  tg.onEvent('themeChanged', applyTgInsets);
+}
+window.addEventListener('resize', applyTgInsets);
+window.addEventListener('orientationchange', ()=> setTimeout(applyTgInsets, 150));
 
 function tgHaptic(type) {
   try {
@@ -393,39 +335,38 @@ function tgHaptic(type) {
 }
 
 /* ============================================================
-   CANVAS И СОСТОЯНИЕ
+   КАНВАС: ВЕРТИКАЛЬНАЯ ЛОГИЧЕСКАЯ СЦЕНА 540×960
    ============================================================ */
 const cv  = document.getElementById('cv');
 const ctx = cv.getContext('2d');
-const W = cv.width, H = cv.height;
+const W = 540, H = 960;   // логический портретный размер сцены
 
 const STATE = { MENU:'menu', PLAY:'play', OVER:'over', RECORDS:'records' };
 let state = STATE.MENU;
 
-let score = 0, lives = 3, speed = 3.0, distance = 0;
+let score = 0, lives = 3, speed = 3.2, distance = 0;
 let obstacles = [];
-let spawnTimer = 0, spawnInterval = 125;
-let frame = 0;
-let shake = 0;
+let spawnTimer = 0, spawnInterval = 120;
+let frame = 0, shake = 0;
 
+/* ---------- Игрок ---------- */
+const GROUND_Y = 780;       // уровень земли (в логических координатах)
 const player = {
-  x: 160,
-  y: H - 155,
+  x: 120,
+  y: GROUND_Y,
   vy: 0,
-  baseY: H - 155,
+  baseY: GROUND_Y,
   jumping: false,
   jumpPower: -15.5,
   gravity: 0.75,
-  w: 58, h: 98,
+  w: 46, h: 84,
   runPhase: 0,
   action: null,
   actionTimer: 0,
   actionDuration: 60
 };
 
-/* ============================================================
-   10 ТЕМ
-   ============================================================ */
+/* ---------- 10 тем ---------- */
 const THEMES = [
   { name:'Minecraft', desc:'С этого начался TheBrianMaps',
     skyTop:'#1a3a1a', skyMid:'#2a5a2a', skyBot:'#0a1a0a',
@@ -478,7 +419,6 @@ const THEMES = [
     horizon:'#ffe066', accent:'#ffe066', accent2:'#ff5ecd',
     moon:'#fff0c8', buildingHue:280, weather:'diamonds', particleColor:'#ffe066' }
 ];
-
 let currentThemeIndex = 0;
 let lastThemeMilestone = 0;
 
@@ -504,28 +444,28 @@ let floatingTexts = [];
 let weatherItems = [];
 function initWeather() {
   weatherItems = [];
-  for (let i=0;i<80;i++) {
+  for (let i=0;i<70;i++) {
     weatherItems.push({
       x: Math.random()*W, y: Math.random()*H,
       vx: (Math.random()-0.5)*2, vy: 1 + Math.random()*3,
-      size: 1 + Math.random()*3, phase: Math.random()*6, life: Math.random()*100
+      size: 1 + Math.random()*3, phase: Math.random()*6
     });
   }
 }
 
 /* ---------- Фон ---------- */
 let bgStars = [];
-for (let i=0;i<90;i++){
-  bgStars.push({ x: Math.random()*W, y: Math.random()*H*0.55, r: Math.random()*1.8+0.4, sp: Math.random()*0.6+0.15, tw: Math.random()*6 });
+for (let i=0;i<70;i++){
+  bgStars.push({ x: Math.random()*W, y: Math.random()*H*0.6, r: Math.random()*1.6+0.4, sp: Math.random()*0.6+0.15, tw: Math.random()*6 });
 }
 let bgBuildings = [];
-for (let i=0;i<16;i++){
-  bgBuildings.push({ x: i*80 + Math.random()*40, w: 46 + Math.random()*44, h: 60 + Math.random()*150, hue: Math.random()*20, windows: [] });
+for (let i=0;i<10;i++){
+  bgBuildings.push({ x: i*70 + Math.random()*30, w: 44 + Math.random()*36, h: 80 + Math.random()*160, hue: Math.random()*20, windows: [] });
 }
 function initBuildingWindows() {
   for (const b of bgBuildings) {
     b.windows = [];
-    for (let wy = H - 155 - b.h + 14; wy < H - 170; wy += 22) {
+    for (let wy = GROUND_Y - b.h + 14; wy < GROUND_Y - 20; wy += 22) {
       for (let wx = b.x + 8; wx < b.x + b.w - 10; wx += 16) {
         b.windows.push({ x: wx, y: wy, lit: Math.random() < 0.55 });
       }
@@ -555,9 +495,7 @@ function bestScore() {
   return l.length ? l[0].score : 0;
 }
 
-/* ============================================================
-   ЗВУК
-   ============================================================ */
+/* ---------- Звук ---------- */
 let audioCtx = null;
 function beep(freq, dur=0.12, type='square', vol=0.08) {
   try {
@@ -576,13 +514,11 @@ function sfxBad(){ beep(150,0.3,'sawtooth',0.1); setTimeout(()=>beep(90,0.35,'sa
 function sfxHorror(){ beep(180,0.15,'sawtooth',0.06); setTimeout(()=>beep(300,0.1,'sawtooth',0.05),100); setTimeout(()=>beep(120,0.3,'sawtooth',0.07),200); }
 function sfxTheme(){ beep(440,0.08,'sine',0.06); setTimeout(()=>beep(660,0.08,'sine',0.06),80); setTimeout(()=>beep(880,0.12,'sine',0.06),160); }
 
-/* ============================================================
-   СБРОС / СТАРТ
-   ============================================================ */
+/* ---------- Сброс / старт ---------- */
 function resetGame() {
-  score = 0; lives = 3; speed = 3.0; distance = 0;
+  score = 0; lives = 3; speed = 3.2; distance = 0;
   obstacles = []; particles = []; floatingTexts = [];
-  spawnTimer = 0; spawnInterval = 125;
+  spawnTimer = 0; spawnInterval = 120;
   frame = 0; shake = 0;
   currentThemeIndex = 0; lastThemeMilestone = 0;
   player.y = player.baseY; player.vy = 0; player.jumping = false;
@@ -608,9 +544,7 @@ function showScreen(id) {
   if (id) document.getElementById(id).classList.remove('hidden');
 }
 
-/* ============================================================
-   УПРАВЛЕНИЕ
-   ============================================================ */
+/* ---------- Управление ---------- */
 const btnJump   = document.getElementById('btnJump');
 const btnCook   = document.getElementById('btnCook');
 const btnHorror = document.getElementById('btnHorror');
@@ -618,23 +552,17 @@ const btnHorror = document.getElementById('btnHorror');
 function setButtonsEnabled(v) {
   [btnJump, btnCook, btnHorror].forEach(b=>b.disabled = !v);
 }
-
 function bindPress(el, fn) {
   if (!el) return;
   let handled = false;
   el.addEventListener('pointerdown', (e)=>{
-    e.preventDefault();
-    handled = true;
-    fn();
+    e.preventDefault(); handled = true; fn();
     setTimeout(()=>handled=false, 50);
   }, { passive: false });
   el.addEventListener('click', (e)=>{
-    e.preventDefault();
-    if (handled) return;
-    fn();
+    e.preventDefault(); if (handled) return; fn();
   });
 }
-
 bindPress(btnJump, ()=> doJump());
 bindPress(btnCook, ()=> doCook());
 bindPress(btnHorror, ()=> doHorror());
@@ -658,27 +586,25 @@ function doCook() {
   player.action = 'cook';
   player.actionTimer = player.actionDuration;
   sfxGood(); tgHaptic('select');
-  spawnParticles(player.x, player.y-44, '#ff8a3d', 16);
+  spawnParticles(player.x, player.y-40, '#ff8a3d', 16);
 }
 function doHorror() {
   if (state !== STATE.PLAY || player.action) return;
   player.action = 'horror';
   player.actionTimer = player.actionDuration;
   sfxHorror(); tgHaptic('select');
-  spawnParticles(player.x, player.y-44, '#b06bff', 16);
+  spawnParticles(player.x, player.y-40, '#b06bff', 16);
 }
 
-/* ============================================================
-   ОБНОВЛЕНИЕ
-   ============================================================ */
+/* ---------- Обновление ---------- */
 function update() {
   if (state !== STATE.PLAY) return;
   frame++;
   distance += speed;
   score += 0.06 * (1 + speed/12);
 
-  speed = Math.min(12.5, 3.0 + distance * 0.00016);
-  spawnInterval = Math.max(46, 125 - distance * 0.0014);
+  speed = Math.min(12.5, 3.2 + distance * 0.00016);
+  spawnInterval = Math.max(48, 120 - distance * 0.0014);
 
   const milestone = Math.floor(score / 100);
   if (milestone > lastThemeMilestone && milestone > 0) {
@@ -709,10 +635,13 @@ function update() {
   if (spawnTimer >= spawnInterval) {
     spawnTimer = 0;
     const data = pickObstacle();
-    obstacles.push({ x: W + 70, y: H - 155, w: 66, h: 82, ...data, passed:false, resolved:false, anim:0 });
+    obstacles.push({
+      x: W + 60, y: GROUND_Y, w: 56, h: 70,
+      ...data, passed:false, resolved:false, anim:0
+    });
     if (Math.random() < 0.16 && (data.type==='rock'||data.type==='puddle')) {
       obstacles.push({
-        x: W + 70 + 82, y: H - 155, w: 60, h: 66,
+        x: W + 60 + 68, y: GROUND_Y, w: 50, h: 58,
         type:data.type, label:data.label, needs:'jump',
         passed:false, resolved:false, anim:0
       });
@@ -779,18 +708,15 @@ function updateHUD() {
   const combo = document.getElementById('combo');
   combo.textContent = speed > 9 ? ' 🔥' : (speed > 7 ? ' ⚡' : '');
 }
-
 function updateThemeBadge() {
   const badge = document.getElementById('themeBadge');
   const t = THEMES[currentThemeIndex];
-  badge.textContent = `Тема ${currentThemeIndex+1}/10: ${t.name} — ${t.desc}`;
+  badge.textContent = `${currentThemeIndex+1}/10 · ${t.name} — ${t.desc}`;
   badge.style.borderColor = t.accent;
   badge.style.color = t.accent;
 }
 
-/* ============================================================
-   ЧАСТИЦЫ
-   ============================================================ */
+/* ---------- Частицы ---------- */
 function spawnParticles(x, y, color, count) {
   for (let i=0;i<count;i++){
     const a = Math.random()*Math.PI*2;
@@ -798,7 +724,7 @@ function spawnParticles(x, y, color, count) {
     particles.push({
       x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2,
       life: 22 + Math.random()*18, maxLife: 40, color,
-      size: 2 + Math.random()*3.5
+      size: 2 + Math.random()*3.2
     });
   }
 }
@@ -806,28 +732,28 @@ function showFloatingText(text, x, y, color) {
   floatingTexts.push({ text, x, y, color, life: 50 });
 }
 
-/* ============================================================
-   ОТРИСОВКА: ФОН
-   ============================================================ */
+/* ---------- Отрисовка фона ---------- */
 function drawBackground() {
   const T = THEMES[currentThemeIndex];
   const sky = ctx.createLinearGradient(0,0,0,H);
   sky.addColorStop(0, T.skyTop); sky.addColorStop(0.5, T.skyMid);
-  sky.addColorStop(0.75, T.skyBot); sky.addColorStop(1, T.groundBot);
+  sky.addColorStop(0.72, T.skyBot); sky.addColorStop(1, T.groundBot);
   ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
 
-  const moonX = 770, moonY = 95;
-  const glow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 100);
+  // Луна (высоко, но в пределах)
+  const moonX = W - 110, moonY = 180;
+  const glow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 90);
   glow.addColorStop(0, hexToRgba(T.moon, 0.35));
   glow.addColorStop(1, hexToRgba(T.moon, 0));
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(moonX, moonY, 100, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 90, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = T.moon;
-  ctx.beginPath(); ctx.arc(moonX, moonY, 32, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 28, 0, Math.PI*2); ctx.fill();
   ctx.fillStyle = 'rgba(230,210,160,.5)';
-  ctx.beginPath(); ctx.arc(moonX-9, moonY-7, 6, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(moonX+11, moonY+6, 8, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX-8, moonY-6, 5, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX+10, moonY+5, 7, 0, Math.PI*2); ctx.fill();
 
+  // Звёзды
   for (const s of bgStars) {
     s.x -= s.sp * (state===STATE.PLAY ? 1 : 0.25);
     s.tw += 0.05;
@@ -838,13 +764,14 @@ function drawBackground() {
   }
   ctx.globalAlpha = 1;
 
+  // Здания
   const bgShift = state===STATE.PLAY ? speed*0.35 : 0.4;
   for (const b of bgBuildings) {
     b.x -= bgShift;
     if (b.x + b.w < -20) {
-      b.x = W + 30; b.h = 60 + Math.random()*150; b.w = 46 + Math.random()*44;
+      b.x = W + 30; b.h = 80 + Math.random()*160; b.w = 44 + Math.random()*36;
       b.windows = [];
-      for (let wy = H - 155 - b.h + 14; wy < H - 170; wy += 22) {
+      for (let wy = GROUND_Y - b.h + 14; wy < GROUND_Y - 20; wy += 22) {
         for (let wx = b.x + 8; wx < b.x + b.w - 10; wx += 16) {
           b.windows.push({ x: wx, y: wy, lit: Math.random() < 0.55 });
         }
@@ -852,37 +779,38 @@ function drawBackground() {
     }
     const hue = T.buildingHue + b.hue;
     ctx.fillStyle = `hsl(${hue}, 45%, 12%)`;
-    ctx.fillRect(b.x, H - 155 - b.h, b.w, b.h);
+    ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
     ctx.fillStyle = `hsl(${hue}, 60%, 20%)`;
-    ctx.fillRect(b.x, H - 155 - b.h, b.w, 4);
-
+    ctx.fillRect(b.x, GROUND_Y - b.h, b.w, 4);
     for (const w of b.windows) {
       ctx.fillStyle = w.lit ? hexToRgba(T.accent, 0.7) : 'rgba(10,10,20,.6)';
       ctx.fillRect(w.x, w.y, 7, 10);
     }
   }
 
-  const groundY = H - 155;
-  const roadGrad = ctx.createLinearGradient(0, groundY, 0, H);
+  // Земля — нижняя треть экрана
+  const roadGrad = ctx.createLinearGradient(0, GROUND_Y, 0, H);
   roadGrad.addColorStop(0, T.groundTop);
-  roadGrad.addColorStop(0.15, T.groundTop);
+  roadGrad.addColorStop(0.25, T.groundTop);
   roadGrad.addColorStop(1, T.groundBot);
   ctx.fillStyle = roadGrad;
-  ctx.fillRect(0, groundY, W, H - groundY);
+  ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
 
-  ctx.strokeStyle = hexToRgba(T.horizon, 0.75);
+  // Горизонт
+  ctx.strokeStyle = hexToRgba(T.horizon, 0.85);
   ctx.lineWidth = 3;
   ctx.shadowColor = T.horizon; ctx.shadowBlur = 18;
-  ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, GROUND_Y); ctx.lineTo(W, GROUND_Y); ctx.stroke();
   ctx.shadowBlur = 0;
 
+  // Разметка
   ctx.strokeStyle = hexToRgba(T.accent2, 0.35);
   ctx.lineWidth = 4;
-  const dashOffset = (state===STATE.PLAY ? (distance*1.2) % 90 : frame*0.5 % 90);
-  for (let x = -90; x < W + 90; x += 90) {
+  const dashOffset = (state===STATE.PLAY ? (distance*1.2) % 80 : frame*0.5 % 80);
+  for (let x = -80; x < W + 80; x += 80) {
     ctx.beginPath();
-    ctx.moveTo(x - dashOffset, groundY + 44);
-    ctx.lineTo(x - dashOffset + 46, groundY + 44);
+    ctx.moveTo(x - dashOffset, GROUND_Y + 70);
+    ctx.lineTo(x - dashOffset + 40, GROUND_Y + 70);
     ctx.stroke();
   }
 }
@@ -893,152 +821,171 @@ function hexToRgba(hex, a) {
   return `rgba(${parseInt(h.substring(0,2),16)},${parseInt(h.substring(2,4),16)},${parseInt(h.substring(4,6),16)},${a})`;
 }
 
-/* ============================================================
-   ОТРИСОВКА: BRIAN MAPS
-   ============================================================ */
+/* ---------- Отрисовка персонажа (Brian Maps) ---------- */
 function drawPlayer() {
   const T = THEMES[currentThemeIndex];
   const px = player.x, py = player.y;
   const isJumping = player.jumping;
   const isCook = player.action === 'cook';
   const isHorror = player.action === 'horror';
+  const s = 0.92;   // небольшой масштаб под вертикальную сцену
 
   ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(s, s);
+  // теперь рисуем относительно (0,0) = ноги
+  const x = 0, y = 0;
 
+  // Тень
   const shadowScale = 1 - Math.min(0.6, (player.baseY - player.y) / 260);
   ctx.fillStyle = `rgba(0,0,0,${0.4*shadowScale})`;
   ctx.beginPath();
-  ctx.ellipse(px, player.baseY + 8, 32*shadowScale, 9*shadowScale, 0, 0, Math.PI*2);
+  ctx.ellipse(x, 8, 30*shadowScale, 8*shadowScale, 0, 0, Math.PI*2);
   ctx.fill();
 
-  const glow = ctx.createRadialGradient(px, py - 50, 10, px, py - 50, 90);
-  glow.addColorStop(0, hexToRgba(T.accent, 0.1));
+  // Свечение
+  const glow = ctx.createRadialGradient(x, y - 50, 10, x, y - 50, 90);
+  glow.addColorStop(0, hexToRgba(T.accent, 0.12));
   glow.addColorStop(1, hexToRgba(T.accent, 0));
   ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(px, py - 50, 90, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y - 50, 90, 0, Math.PI*2); ctx.fill();
 
+  // Ноги
   let legSwing = 0;
   if (!isJumping && !isCook && !isHorror) legSwing = Math.sin(player.runPhase) * 0.65;
 
   ctx.strokeStyle = '#151520'; ctx.lineWidth = 11; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(px - 12, py - 38); ctx.lineTo(px - 12 + Math.sin(legSwing)*17, py); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px + 12, py - 38); ctx.lineTo(px + 12 - Math.sin(legSwing)*17, py); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 12, y - 38); ctx.lineTo(x - 12 + Math.sin(legSwing)*17, y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 12, y - 38); ctx.lineTo(x + 12 - Math.sin(legSwing)*17, y); ctx.stroke();
 
   ctx.fillStyle = '#d8d8d8';
-  ctx.beginPath(); ctx.ellipse(px - 12 + Math.sin(legSwing)*17, py, 10, 5, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px + 12 - Math.sin(legSwing)*17, py, 10, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - 12 + Math.sin(legSwing)*17, y, 10, 5, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 12 - Math.sin(legSwing)*17, y, 10, 5, 0, 0, Math.PI*2); ctx.fill();
 
+  // Худи
   ctx.fillStyle = '#0e0e14';
-  roundRect(px - 30, py - 94, 60, 62, 16); ctx.fill();
+  roundRect(x - 30, y - 94, 60, 62, 16); ctx.fill();
 
   ctx.fillStyle = '#d4c84a'; ctx.font = 'bold 6px Arial'; ctx.textAlign = 'center';
-  ctx.fillText("THEY'RE CHILDREN", px, py - 78);
-  ctx.fillText('WHO CANNOT', px, py - 70);
-  ctx.fillText('BECOME ADULTS', px, py - 62);
-  ctx.fillText('WITHOUT', px, py - 54);
+  ctx.fillText("THEY'RE CHILDREN", x, y - 78);
+  ctx.fillText('WHO CANNOT', x, y - 70);
+  ctx.fillText('BECOME ADULTS', x, y - 62);
+  ctx.fillText('WITHOUT', x, y - 54);
 
   ctx.strokeStyle = '#1a1a22'; ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(px - 16, py - 46); ctx.lineTo(px - 16, py - 38);
-  ctx.lineTo(px + 16, py - 38); ctx.lineTo(px + 16, py - 46);
+  ctx.moveTo(x - 16, y - 46); ctx.lineTo(x - 16, y - 38);
+  ctx.lineTo(x + 16, y - 38); ctx.lineTo(x + 16, y - 46);
   ctx.stroke();
 
+  // Руки
   ctx.strokeStyle = '#0e0e14'; ctx.lineWidth = 12;
   if (isJumping) {
-    ctx.beginPath(); ctx.moveTo(px-28, py-84); ctx.lineTo(px-48, py-112); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px+28, py-84); ctx.lineTo(px+48, py-112); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-28, y-84); ctx.lineTo(x-48, y-112); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+28, y-84); ctx.lineTo(x+48, y-112); ctx.stroke();
   } else if (isCook) {
     const wob = Math.sin(player.actionTimer * 0.6) * 8;
-    ctx.beginPath(); ctx.moveTo(px-28, py-80); ctx.lineTo(px-50 + wob, py-60); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px+28, py-80); ctx.lineTo(px+50 - wob, py-60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-28, y-80); ctx.lineTo(x-50 + wob, y-60); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+28, y-80); ctx.lineTo(x+50 - wob, y-60); ctx.stroke();
   } else if (isHorror) {
     const t = Math.sin(player.actionTimer * 0.9) * 3;
-    ctx.beginPath(); ctx.moveTo(px-28, py-80); ctx.lineTo(px-24 + t, py-100); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px+28, py-80); ctx.lineTo(px+24 - t, py-100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-28, y-80); ctx.lineTo(x-24 + t, y-100); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+28, y-80); ctx.lineTo(x+24 - t, y-100); ctx.stroke();
   } else {
     const armSwing = Math.sin(player.runPhase) * 22;
-    ctx.beginPath(); ctx.moveTo(px-28, py-80); ctx.lineTo(px-28 - armSwing*0.5, py-56); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px+28, py-80); ctx.lineTo(px+28 + armSwing*0.5, py-56); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-28, y-80); ctx.lineTo(x-28 - armSwing*0.5, y-56); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+28, y-80); ctx.lineTo(x+28 + armSwing*0.5, y-56); ctx.stroke();
   }
 
-  const headY = py - 116;
-  ctx.fillStyle = '#e8c49a'; ctx.fillRect(px - 8, py - 100, 16, 12);
+  // Голова
+  const headY = y - 116;
+  ctx.fillStyle = '#e8c49a'; ctx.fillRect(x - 8, y - 100, 16, 12);
 
+  // Кудри
   ctx.fillStyle = '#3a2a1e';
-  ctx.beginPath(); ctx.arc(px - 15, headY - 16, 18, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px + 15, headY - 16, 18, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px, headY - 24, 20, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px - 24, headY - 6, 13, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px + 24, headY - 6, 13, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px - 10, headY - 20, 13, 10, -0.3, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px + 12, headY - 22, 11, 9, 0.3, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px - 6, headY - 34, 12, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px + 10, headY - 32, 11, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 15, headY - 16, 18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 15, headY - 16, 18, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, headY - 24, 20, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 24, headY - 6, 13, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 24, headY - 6, 13, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - 10, headY - 20, 13, 10, -0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 12, headY - 22, 11, 9, 0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 6, headY - 34, 12, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 10, headY - 32, 11, 0, Math.PI*2); ctx.fill();
 
+  // Лицо
   ctx.fillStyle = '#f0c8a0';
-  ctx.beginPath(); ctx.ellipse(px, headY, 24, 27, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, headY, 24, 27, 0, 0, Math.PI*2); ctx.fill();
 
   ctx.fillStyle = '#e8be94';
-  ctx.beginPath(); ctx.arc(px - 24, headY + 2, 6, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px + 24, headY + 2, 6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 24, headY + 2, 6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 24, headY + 2, 6, 0, Math.PI*2); ctx.fill();
 
+  // Очки
   ctx.strokeStyle = '#111111'; ctx.lineWidth = 2.8;
-  ctx.beginPath(); ctx.arc(px - 10, headY - 2, 11, 0, Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(px + 10, headY - 2, 11, 0, Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px - 1, headY - 3); ctx.lineTo(px + 1, headY - 3); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px - 21, headY - 4); ctx.lineTo(px - 28, headY - 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px + 21, headY - 4); ctx.lineTo(px + 28, headY - 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - 10, headY - 2, 11, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + 10, headY - 2, 11, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 1, headY - 3); ctx.lineTo(x + 1, headY - 3); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 21, headY - 4); ctx.lineTo(x - 28, headY - 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 21, headY - 4); ctx.lineTo(x + 28, headY - 2); ctx.stroke();
 
   ctx.fillStyle = 'rgba(255,255,255,.35)';
-  ctx.beginPath(); ctx.arc(px - 13, headY - 6, 3, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(px + 7, headY - 6, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x - 13, headY - 6, 3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 7, headY - 6, 3, 0, Math.PI*2); ctx.fill();
 
+  // Глаза
   if (isHorror) {
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(px - 10, headY - 2, 5, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(px + 10, headY - 2, 5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 10, headY - 2, 5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 10, headY - 2, 5, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = '#1a1a2e';
-    ctx.beginPath(); ctx.arc(px - 10, headY - 1, 2.5, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(px + 10, headY - 1, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 10, headY - 1, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 10, headY - 1, 2.5, 0, Math.PI*2); ctx.fill();
   } else {
     ctx.fillStyle = '#1a1a2e';
-    ctx.beginPath(); ctx.arc(px - 10, headY - 2, 2.6, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(px + 10, headY - 2, 2.6, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 10, headY - 2, 2.6, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 10, headY - 2, 2.6, 0, Math.PI*2); ctx.fill();
   }
 
+  // Брови
   ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.moveTo(px - 16, headY - 13); ctx.lineTo(px - 5, headY - 14); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px + 5, headY - 14); ctx.lineTo(px + 16, headY - 13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 16, headY - 13); ctx.lineTo(x - 5, headY - 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 5, headY - 14); ctx.lineTo(x + 16, headY - 13); ctx.stroke();
 
+  // Усы
   ctx.fillStyle = '#3a2a1e';
-  ctx.beginPath(); ctx.ellipse(px - 7, headY + 10, 8, 3.5, -0.15, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(px + 7, headY + 10, 8, 3.5, 0.15, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x - 7, headY + 10, 8, 3.5, -0.15, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 7, headY + 10, 8, 3.5, 0.15, 0, Math.PI*2); ctx.fill();
 
+  // Рот
   if (isHorror) {
     ctx.fillStyle = '#8a1f3d';
-    ctx.beginPath(); ctx.ellipse(px, headY + 19, 8, 10, 0, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillRect(px - 5, headY + 13, 10, 3);
+    ctx.beginPath(); ctx.ellipse(x, headY + 19, 8, 10, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - 5, headY + 13, 10, 3);
   } else if (isCook) {
     ctx.fillStyle = '#7a2233';
-    ctx.beginPath(); ctx.arc(px, headY + 15, 8, 0.1*Math.PI, 0.9*Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, headY + 15, 8, 0.1*Math.PI, 0.9*Math.PI); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(px, headY + 16, 5, 0.1*Math.PI, 0.9*Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, headY + 16, 5, 0.1*Math.PI, 0.9*Math.PI); ctx.fill();
   } else {
     ctx.strokeStyle = '#7a2233'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(px, headY + 15, 7, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, headY + 15, 7, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
   }
 
+  // Бородка
   ctx.fillStyle = 'rgba(58,42,30,.85)';
-  ctx.beginPath(); ctx.ellipse(px, headY + 23, 11, 6, 0, 0, Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, headY + 23, 11, 6, 0, 0, Math.PI); ctx.fill();
 
+  // Пот при испуге
   if (isHorror) {
     ctx.fillStyle = '#8fd4ff';
-    ctx.beginPath(); ctx.arc(px + 20, headY - 16, 3, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(px - 22, headY - 10, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 20, headY - 16, 3, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - 22, headY - 10, 2.5, 0, Math.PI*2); ctx.fill();
   }
 
+  // Готовка
   if (isCook) {
-    const cx = px + 52, cy = py - 58;
+    const cx = x + 52, cy = y - 58;
     ctx.fillStyle = '#2c2c3e';
     ctx.beginPath(); ctx.ellipse(cx, cy, 23, 9, -0.2, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle = '#2c2c3e'; ctx.lineWidth = 6; ctx.lineCap='round';
@@ -1055,8 +1002,9 @@ function drawPlayer() {
     ctx.fillText('🍳', cx, cy - toss);
   }
 
+  // Ужастик
   if (isHorror) {
-    const mx = px + 54, my = py - 60;
+    const mx = x + 54, my = y - 60;
     ctx.fillStyle = '#0a0a1a';
     roundRect(mx-22, my-30, 44, 30, 5); ctx.fill();
     ctx.strokeStyle = '#7c5cff'; ctx.lineWidth = 2;
@@ -1069,8 +1017,8 @@ function drawPlayer() {
     roundRect(mx-20, my+2, 40, 8, 3); ctx.fill();
     ctx.fillStyle = '#ffe066'; ctx.font = 'bold 16px Arial'; ctx.textAlign='center';
     const shakeX = Math.sin(player.actionTimer*1.2)*2;
-    ctx.fillText('!', px - 36 + shakeX, headY - 32);
-    ctx.fillText('!', px + 36 - shakeX, headY - 32);
+    ctx.fillText('!', x - 36 + shakeX, headY - 32);
+    ctx.fillText('!', x + 36 - shakeX, headY - 32);
   }
 
   ctx.restore();
@@ -1086,9 +1034,7 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
-/* ============================================================
-   ОТРИСОВКА: ПРЕПЯТСТВИЯ
-   ============================================================ */
+/* ---------- Препятствия ---------- */
 function drawObstacles() {
   const T = THEMES[currentThemeIndex];
   for (const o of obstacles) {
@@ -1107,18 +1053,18 @@ function drawObstacles() {
       ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#9a9ab5';
       ctx.beginPath();
-      ctx.ellipse(o.x + o.w*0.45, o.y - o.h*0.6, 8, 5, -0.5, 0, Math.PI*2);
+      ctx.ellipse(o.x + o.w*0.45, o.y - o.h*0.6, 7, 4, -0.5, 0, Math.PI*2);
       ctx.fill();
     }
     else if (o.type === 'puddle') {
-      const cx = o.x + o.w/2, cy = o.y - 10;
-      const rx = o.w/2 + 6, ry = 20;
+      const cx = o.x + o.w/2, cy = o.y - 8;
+      const rx = o.w/2 + 5, ry = 18;
 
-      const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx+18);
+      const aura = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx+16);
       aura.addColorStop(0, hexToRgba(T.accent, 0.35));
       aura.addColorStop(1, hexToRgba(T.accent, 0));
       ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.ellipse(cx, cy, rx+18, ry+12, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx+16, ry+10, 0, 0, Math.PI*2); ctx.fill();
 
       const baseGrad = ctx.createLinearGradient(cx, cy-ry, cx, cy+ry);
       baseGrad.addColorStop(0, '#0a2a3a');
@@ -1146,7 +1092,7 @@ function drawObstacles() {
       }
       ctx.fillStyle = 'rgba(255,255,255,.55)';
       ctx.beginPath();
-      ctx.ellipse(cx - rx*0.35 + Math.sin(o.anim*1.5)*3, cy - ry*0.3, 8, 3, -0.3, 0, Math.PI*2);
+      ctx.ellipse(cx - rx*0.35 + Math.sin(o.anim*1.5)*3, cy - ry*0.3, 7, 3, -0.3, 0, Math.PI*2);
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(cx + rx*0.25 + Math.cos(o.anim*1.3)*2, cy - ry*0.15, 5, 2, -0.3, 0, Math.PI*2);
@@ -1164,33 +1110,34 @@ function drawObstacles() {
       ctx.restore();
     }
     else if (o.type === 'food') {
-      const glow = ctx.createRadialGradient(o.x + o.w/2, o.y - o.h/2, 5, o.x + o.w/2, o.y - o.h/2, 50);
+      const glow = ctx.createRadialGradient(o.x + o.w/2, o.y - o.h/2, 5, o.x + o.w/2, o.y - o.h/2, 42);
       glow.addColorStop(0, 'rgba(255,180,60,.5)');
       glow.addColorStop(1, 'rgba(255,180,60,0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(o.x + o.w/2, o.y - o.h/2, 50, 0, Math.PI*2); ctx.fill();
-      ctx.font = '56px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.beginPath(); ctx.arc(o.x + o.w/2, o.y - o.h/2, 42, 0, Math.PI*2); ctx.fill();
+      ctx.font = '46px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(o.label, o.x + o.w/2, o.y - o.h/2 + 4);
     }
     else if (o.type === 'computer') {
-      const glow = ctx.createRadialGradient(o.x + o.w/2, o.y - o.h/2, 5, o.x + o.w/2, o.y - o.h/2, 54);
+      const glow = ctx.createRadialGradient(o.x + o.w/2, o.y - o.h/2, 5, o.x + o.w/2, o.y - o.h/2, 46);
       const gcol = Math.sin(o.anim*2) > 0 ? '160,80,255' : '100,40,200';
       glow.addColorStop(0, `rgba(${gcol},.55)`);
       glow.addColorStop(1, `rgba(${gcol},0)`);
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(o.x + o.w/2, o.y - o.h/2, 54, 0, Math.PI*2); ctx.fill();
-      ctx.font = '52px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.beginPath(); ctx.arc(o.x + o.w/2, o.y - o.h/2, 46, 0, Math.PI*2); ctx.fill();
+      ctx.font = '44px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('💻', o.x + o.w/2, o.y - o.h/2 + 4);
     }
 
-    if (!o.resolved && o.x < W - 30) {
-      ctx.font = 'bold 12px Arial';
+    // Подсказка над препятствием
+    if (!o.resolved && o.x < W - 20) {
+      ctx.font = 'bold 11px Arial';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const hintMap = { jump:'ПРЫЖОК', cook:'ГОТОВИТЬ', horror:'УЖАСТИК' };
       const colMap  = { jump:'#28c76f', cook:'#ff8a3d', horror:'#a04dff' };
       const hx = o.x + o.w/2, hy = o.y + 14;
-      ctx.fillStyle = 'rgba(10,8,25,.85)';
-      roundRect(hx - 38, hy - 9, 76, 18, 8); ctx.fill();
+      ctx.fillStyle = 'rgba(10,8,25,.88)';
+      roundRect(hx - 32, hy - 8, 64, 16, 7); ctx.fill();
       ctx.fillStyle = colMap[o.needs];
       ctx.fillText(hintMap[o.needs], hx, hy+1);
     }
@@ -1199,9 +1146,7 @@ function drawObstacles() {
   }
 }
 
-/* ============================================================
-   ЧАСТИЦЫ / ТЕКСТЫ / ПОГОДА
-   ============================================================ */
+/* ---------- Частицы / тексты / погода ---------- */
 function drawParticles() {
   for (const p of particles) {
     ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1218,7 +1163,7 @@ function drawFloatingTexts() {
     t.y -= 1.2; t.life--;
     ctx.globalAlpha = Math.min(1, t.life / 30);
     ctx.fillStyle = t.color;
-    ctx.font = 'bold 22px Arial';
+    ctx.font = 'bold 18px Arial';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(t.text, t.x, t.y);
     if (t.life <= 0) floatingTexts.splice(i,1);
@@ -1287,9 +1232,7 @@ function drawDamageFlash() {
   }
 }
 
-/* ============================================================
-   ГЛАВНЫЙ ЦИКЛ + МАСШТАБИРОВАНИЕ ПОД ЭКРАН
-   ============================================================ */
+/* ---------- Цикл + масштабирование под #stage ---------- */
 function resizeCanvasToStage() {
   const stage = document.getElementById('stage');
   const rect = stage.getBoundingClientRect();
@@ -1301,15 +1244,10 @@ function resizeCanvasToStage() {
     cv.height = ch;
   }
 }
-
 window.addEventListener('resize', resizeCanvasToStage);
 window.addEventListener('orientationchange', ()=> setTimeout(resizeCanvasToStage, 150));
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', resizeCanvasToStage);
-}
-if (tg && tg.onEvent) {
-  tg.onEvent('viewportChanged', resizeCanvasToStage);
-}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvasToStage);
+if (tg && tg.onEvent) tg.onEvent('viewportChanged', resizeCanvasToStage);
 
 function loop() {
   if (state === STATE.PLAY) update();
@@ -1351,9 +1289,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ============================================================
-   КОНЕЦ ИГРЫ
-   ============================================================ */
+/* ---------- Конец игры ---------- */
 function gameOver() {
   state = STATE.OVER;
   document.getElementById('hud').classList.remove('show');
@@ -1372,9 +1308,7 @@ function gameOver() {
   tgHaptic('error');
 }
 
-/* ============================================================
-   РЕКОРДЫ
-   ============================================================ */
+/* ---------- Рекорды ---------- */
 function renderRecords() {
   const list = loadRecords();
   const box = document.getElementById('recordsBox');
@@ -1394,33 +1328,23 @@ function renderRecords() {
   html += '</table>';
   box.innerHTML = html;
 }
-
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[m]));
 }
 
-/* ============================================================
-   КНОПКИ МЕНЮ
-   ============================================================ */
+/* ---------- Кнопки меню ---------- */
 bindPress(document.getElementById('btnStart'), startGame);
 bindPress(document.getElementById('btnRecords'), ()=>{
-  renderRecords();
-  state = STATE.RECORDS;
-  showScreen('recordsScreen');
-  tgHaptic('select');
+  renderRecords(); state = STATE.RECORDS; showScreen('recordsScreen'); tgHaptic('select');
 });
 bindPress(document.getElementById('btnBack'), ()=>{
-  state = STATE.MENU;
-  showScreen('menuScreen');
-  tgHaptic('select');
+  state = STATE.MENU; showScreen('menuScreen'); tgHaptic('select');
 });
 bindPress(document.getElementById('btnRestart'), ()=>{ startGame(); });
 bindPress(document.getElementById('btnToMenu'), ()=>{
-  state = STATE.MENU;
-  showScreen('menuScreen');
-  tgHaptic('select');
+  state = STATE.MENU; showScreen('menuScreen'); tgHaptic('select');
 });
 bindPress(document.getElementById('btnSave'), ()=>{
   const input = document.getElementById('nameInput');
@@ -1446,9 +1370,7 @@ document.addEventListener('touchend', (e)=>{
   lastTouchEnd = now;
 }, { passive: false });
 
-/* ============================================================
-   СТАРТ
-   ============================================================ */
+/* ---------- Старт ---------- */
 initBuildingWindows();
 initWeather();
 resizeCanvasToStage();
