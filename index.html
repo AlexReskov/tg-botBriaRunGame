@@ -7,7 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0915">
-<title>Brian Maps Runner — 10 тем</title>
+<title>Brian Maps Runner — Telegram Mini App</title>
+
+<!-- Официальный SDK Telegram (обязательно первым) -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
   * {
     margin:0; padding:0; box-sizing:border-box;
@@ -20,14 +24,19 @@
   html, body {
     width: 100%;
     height: 100%;
-    background: #0a0915;
+    background: var(--tg-theme-bg-color, #0a0915);
     overflow: hidden;
     overscroll-behavior: none;
     touch-action: manipulation;
   }
   body {
     display:flex; align-items:center; justify-content:center;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    /* Учитываем безопасные зоны Telegram + системные вырезы */
+    padding:
+      max(env(safe-area-inset-top), var(--tg-safe-area-top, 0px))
+      max(env(safe-area-inset-right), var(--tg-safe-area-right, 0px))
+      max(env(safe-area-inset-bottom), var(--tg-safe-area-bottom, 0px))
+      max(env(safe-area-inset-left), var(--tg-safe-area-left, 0px));
   }
   #gameWrap {
     position:relative;
@@ -77,6 +86,23 @@
     margin-bottom: clamp(10px, 3vh, 30px);
     font-size: clamp(11px, 2.4vh, 16px);
   }
+  .userBadge {
+    position:absolute; top: clamp(6px, 1.5vh, 14px); right: clamp(8px, 2vw, 18px);
+    background: rgba(10,8,25,.85);
+    border: 1px solid rgba(124,92,255,.5);
+    color: #cbb8ff;
+    padding: clamp(3px, 0.7vh, 6px) clamp(8px, 1.5vw, 14px);
+    border-radius: 999px;
+    font-size: clamp(10px, 1.8vh, 13px);
+    font-weight: 700;
+    z-index: 11;
+    display: none;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .userBadge.show { display: block; }
 
   .btn {
     cursor:pointer; border:none; outline:none;
@@ -122,7 +148,7 @@
   /* ============ УПРАВЛЕНИЕ ============ */
   #controls {
     position:absolute;
-    bottom: clamp(4px, 1.2vh, 14px);
+    bottom: max(4px, env(safe-area-inset-bottom, 0px));
     left:0; right:0;
     display:none;
     justify-content:center;
@@ -138,7 +164,6 @@
 
   .ctrlBtn {
     cursor:pointer; border:none; outline:none;
-    /* Размер зависит от ВЫСОТЫ экрана, а не ширины — чтобы в ландшафте не был огромным */
     padding: clamp(6px, 1.6vh, 13px) clamp(8px, 1.8vw, 22px);
     font-size: clamp(11px, 2.3vh, 16px);
     font-weight: 800;
@@ -163,7 +188,7 @@
   /* ============ HUD ============ */
   #hud {
     position:absolute;
-    top: clamp(4px, 1.2vh, 12px);
+    top: max(clamp(4px, 1.2vh, 12px), env(safe-area-inset-top, 0px));
     left: clamp(6px, 1.5vw, 18px);
     right: clamp(6px, 1.5vw, 18px);
     display:none;
@@ -189,10 +214,9 @@
     line-height: 1;
   }
 
-  /* ============ БЕЙДЖ ТЕМЫ (по центру, не лезет на HUD) ============ */
   #themeBadge {
     position:absolute;
-    top: clamp(4px, 1.2vh, 12px);
+    top: max(clamp(4px, 1.2vh, 12px), env(safe-area-inset-top, 0px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 4;
@@ -263,16 +287,14 @@
   ::-webkit-scrollbar { width:6px; }
   ::-webkit-scrollbar-thumb { background:#4a3a9a; border-radius:4px; }
 
-  /* ============ ЛАНДШАФТ НА ТЕЛЕФОНЕ (низкая высота) ============ */
   @media (max-height: 480px) and (orientation: landscape) {
     .title { font-size: clamp(18px, 7vh, 30px); letter-spacing: 1px; }
     .subtitle { font-size: clamp(10px, 2.6vh, 13px); margin-bottom: 8px; }
     .btn { font-size: clamp(12px, 3vh, 16px); padding: 7px 20px; margin: 3px; min-height: 32px; }
     .btn.small { font-size: clamp(10px, 2.4vh, 13px); padding: 5px 14px; min-height: 28px; }
 
-    /* В ландшафте на телефоне кнопки — компактные, в один ряд */
     #controls {
-      bottom: 4px;
+      bottom: max(4px, env(safe-area-inset-bottom, 0px));
       gap: 5px;
       padding: 0 4px;
     }
@@ -285,13 +307,13 @@
     }
 
     #hud {
-      top: 3px;
+      top: max(3px, env(safe-area-inset-top, 0px));
       font-size: clamp(11px, 3vh, 15px);
       left: 6px; right: 6px;
     }
     #lives { font-size: clamp(12px, 3.2vh, 16px); }
     #themeBadge {
-      top: 3px;
+      top: max(3px, env(safe-area-inset-top, 0px));
       font-size: clamp(8px, 2vh, 11px);
       padding: 3px 10px;
       max-width: 50%;
@@ -314,7 +336,6 @@
     .screen { padding: 6px; }
   }
 
-  /* Узкий экран в портрете — кнопки в столбик, крупнее */
   @media (max-width: 380px) and (orientation: portrait) {
     #controls {
       flex-direction: column;
@@ -336,7 +357,8 @@
 <div id="gameWrap">
   <canvas id="cv" width="960" height="540"></canvas>
 
-  <!-- HUD -->
+  <div class="userBadge" id="userBadge"></div>
+
   <div id="hud">
     <div>Очки: <span id="scoreVal">0</span> <div id="combo"></div></div>
     <div id="lives">❤️❤️❤️</div>
@@ -344,14 +366,12 @@
   <div id="themeBadge"></div>
   <div class="hint" id="hint">Нажимай правильную кнопку до препятствия!</div>
 
-  <!-- Управление -->
   <div id="controls">
     <button class="ctrlBtn btn-jump"   id="btnJump">🦘 ПРЫЖОК</button>
     <button class="ctrlBtn btn-cook"   id="btnCook">🍳 ДАНИЛ ГОТОВИТ</button>
     <button class="ctrlBtn btn-horror" id="btnHorror">👻 ПРОЙТИ УЖАСТИК</button>
   </div>
 
-  <!-- Главное меню -->
   <div class="screen" id="menuScreen">
     <div class="title">BRIAN MAPS</div>
     <div class="subtitle">Беги, Брайан, беги! 🏃‍♂️</div>
@@ -359,14 +379,12 @@
     <button class="btn small" id="btnRecords">🏆 ТАБЛИЦА РЕКОРДОВ</button>
   </div>
 
-  <!-- Таблица рекордов -->
   <div class="screen hidden" id="recordsScreen">
     <div class="title" style="font-size:clamp(18px,5vh,34px);">🏆 РЕКОРДЫ</div>
     <div class="recordsBox" id="recordsBox"></div>
     <button class="btn small" id="btnBack">← НАЗАД</button>
   </div>
 
-  <!-- Экран проигрыша -->
   <div class="screen hidden" id="overScreen">
     <div class="gameover-title">GAME OVER</div>
     <div class="score-line">Очки: <span id="finalScore">0</span></div>
@@ -382,14 +400,112 @@
 
 <script>
 /* ============================================================
-   BRIAN MAPS RUNNER — адаптив под мобильный ландшафт
+   TELEGRAM MINI APP INTEGRATION
    ============================================================ */
+const tg = window.Telegram?.WebApp;
+const IS_TG = !!(tg && tg.initData !== undefined);
 
+let TG_USER = null;
+
+function initTelegram() {
+  if (!IS_TG) return;
+
+  try {
+    tg.ready();
+    tg.expand();
+
+    // Полный экран, если доступно
+    if (tg.requestFullscreen) {
+      try { tg.requestFullscreen(); } catch(e) {}
+    }
+
+    // Блокировка ландшафта (не на всех устройствах)
+    if (tg.lockOrientation) {
+      try { tg.lockOrientation('landscape'); } catch(e) {}
+    }
+
+    // Отключаем случайное закрытие свайпом вниз
+    if (tg.disableVerticalSwipes) {
+      try { tg.disableVerticalSwipes(); } catch(e) {}
+    }
+
+    // Цвета под игру
+    if (tg.setHeaderColor) tg.setHeaderColor('#0a0915');
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#0a0915');
+
+    // Пользователь
+    TG_USER = tg.initDataUnsafe?.user || null;
+    if (TG_USER) {
+      const name = TG_USER.first_name || TG_USER.username || 'Игрок';
+      const badge = document.getElementById('userBadge');
+      badge.textContent = '👤 ' + name;
+      badge.classList.add('show');
+      const input = document.getElementById('nameInput');
+      if (input) input.value = (TG_USER.first_name || 'Brian').slice(0, 14);
+    }
+
+    // Реакция на смену темы Telegram
+    tg.onEvent('themeChanged', () => {
+      document.body.style.background = tg.themeParams.bg_color || '#0a0915';
+    });
+
+    // Применяем safe area из Telegram (если есть)
+    if (tg.safeAreaInset) applySafeArea(tg.safeAreaInset);
+    if (tg.contentSafeAreaInset) applySafeArea(tg.contentSafeAreaInset);
+
+    // Слушаем изменения safe area
+    tg.onEvent('safeAreaChanged', (e) => {
+      if (e.safeAreaInset) applySafeArea(e.safeAreaInset);
+    });
+    tg.onEvent('contentSafeAreaChanged', (e) => {
+      if (e.contentSafeAreaInset) applySafeArea(e.contentSafeAreaInset);
+    });
+  } catch (e) {
+    console.warn('Telegram init error:', e);
+  }
+}
+
+function applySafeArea(inset) {
+  const root = document.documentElement;
+  if (inset.top !== undefined) root.style.setProperty('--tg-safe-area-top', inset.top + 'px');
+  if (inset.bottom !== undefined) root.style.setProperty('--tg-safe-area-bottom', inset.bottom + 'px');
+  if (inset.left !== undefined) root.style.setProperty('--tg-safe-area-left', inset.left + 'px');
+  if (inset.right !== undefined) root.style.setProperty('--tg-safe-area-right', inset.right + 'px');
+}
+
+function haptic(type) {
+  if (!IS_TG || !tg.HapticFeedback) return;
+  try {
+    if (type === 'light') tg.HapticFeedback.impactOccurred('light');
+    else if (type === 'medium') tg.HapticFeedback.impactOccurred('medium');
+    else if (type === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
+    else if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+    else if (type === 'error') tg.HapticFeedback.notificationOccurred('error');
+    else if (type === 'warning') tg.HapticFeedback.notificationOccurred('warning');
+  } catch(e) {}
+}
+
+function sendScoreToBot(score) {
+  if (!IS_TG || !tg.sendData) return;
+  try {
+    tg.sendData(JSON.stringify({
+      type: 'score',
+      score: score,
+      name: TG_USER?.first_name || 'Игрок',
+      username: TG_USER?.username || ''
+    }));
+  } catch(e) {
+    console.warn('sendData error:', e);
+  }
+}
+
+/* ============================================================
+   ИГРА
+   ============================================================ */
 const cv  = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
 
-/* ---------- Состояние ---------- */
 const STATE = { MENU:'menu', PLAY:'play', OVER:'over', RECORDS:'records' };
 let state = STATE.MENU;
 
@@ -399,102 +515,69 @@ let spawnTimer = 0, spawnInterval = 125;
 let frame = 0;
 let shake = 0;
 
-/* ---------- Игрок ---------- */
 const player = {
-  x: 160,
-  y: H - 155,
-  vy: 0,
-  baseY: H - 155,
-  jumping: false,
-  jumpPower: -15.5,
-  gravity: 0.75,
-  w: 58, h: 98,
-  runPhase: 0,
-  action: null,
-  actionTimer: 0,
-  actionDuration: 60
+  x: 160, y: H - 155, vy: 0, baseY: H - 155,
+  jumping: false, jumpPower: -15.5, gravity: 0.75,
+  w: 58, h: 98, runPhase: 0,
+  action: null, actionTimer: 0, actionDuration: 60
 };
 
-/* ============================================================
-   10 ТЕМ
-   ============================================================ */
 const THEMES = [
-  {
-    name: 'Minecraft', desc: 'С этого начался TheBrianMaps',
+  { name:'Minecraft', desc:'С этого начался TheBrianMaps',
     skyTop:'#1a3a1a', skyMid:'#2a5a2a', skyBot:'#0a1a0a',
     groundTop:'#3a5a2a', groundBot:'#1a2a0a',
     horizon:'#5ce15c', accent:'#8fff8f', accent2:'#3a9a3a',
-    moon:'#c8ffc8', buildingHue:110, weather:'leaves', particleColor:'#5ce15c'
-  },
-  {
-    name: 'Последняя кнопка', desc: 'Главный хоррор-фильм Брайна',
+    moon:'#c8ffc8', buildingHue:110, weather:'leaves', particleColor:'#5ce15c' },
+  { name:'Последняя кнопка', desc:'Главный хоррор-фильм Брайна',
     skyTop:'#1a0a0a', skyMid:'#3a0a1a', skyBot:'#0a0005',
     groundTop:'#3a0a1a', groundBot:'#0a0005',
     horizon:'#ff2a2a', accent:'#ff4d4d', accent2:'#ff0066',
-    moon:'#ffcccc', buildingHue:350, weather:'embers', particleColor:'#ff4d4d'
-  },
-  {
-    name: 'Хоррор-скетчи', desc: 'Званный ужас и маньяки',
+    moon:'#ffcccc', buildingHue:350, weather:'embers', particleColor:'#ff4d4d' },
+  { name:'Хоррор-скетчи', desc:'Званный ужас и маньяки',
     skyTop:'#0a0a1a', skyMid:'#1a0a2a', skyBot:'#050510',
     groundTop:'#1a0a2a', groundBot:'#050510',
     horizon:'#8a2be2', accent:'#a04dff', accent2:'#ff5ecd',
-    moon:'#d8c8ff', buildingHue:270, weather:'fog', particleColor:'#a04dff'
-  },
-  {
-    name: 'Кухня Данила', desc: 'Данил пытается готовить',
+    moon:'#d8c8ff', buildingHue:270, weather:'fog', particleColor:'#a04dff' },
+  { name:'Кухня Данила', desc:'Данил пытается готовить',
     skyTop:'#3a1a0a', skyMid:'#5a2a0a', skyBot:'#1a0a00',
     groundTop:'#5a3a1a', groundBot:'#1a0a00',
     horizon:'#ff8a3d', accent:'#ffb347', accent2:'#ff6a00',
-    moon:'#ffe0b0', buildingHue:30, weather:'sparks', particleColor:'#ff8a3d'
-  },
-  {
-    name: 'Мапс-стайл', desc: 'Фирменный стиль и мемы',
+    moon:'#ffe0b0', buildingHue:30, weather:'sparks', particleColor:'#ff8a3d' },
+  { name:'Мапс-стайл', desc:'Фирменный стиль и мемы',
     skyTop:'#1a0a2e', skyMid:'#2e1a4e', skyBot:'#0a0015',
     groundTop:'#2e1a4e', groundBot:'#0a0015',
     horizon:'#ff5ecd', accent:'#ff5ecd', accent2:'#5ce1ff',
-    moon:'#ffd8ff', buildingHue:300, weather:'confetti', particleColor:'#ff5ecd'
-  },
-  {
-    name: 'Брайнята', desc: 'Фанатское сообщество',
+    moon:'#ffd8ff', buildingHue:300, weather:'confetti', particleColor:'#ff5ecd' },
+  { name:'Брайнята', desc:'Фанатское сообщество',
     skyTop:'#0a1a3a', skyMid:'#1a2a5a', skyBot:'#050a1a',
     groundTop:'#1a2a5a', groundBot:'#050a1a',
     horizon:'#5ce1ff', accent:'#5ce1ff', accent2:'#ff5ecd',
-    moon:'#c8f0ff', buildingHue:200, weather:'stars', particleColor:'#5ce1ff'
-  },
-  {
-    name: 'Ночной стрим', desc: 'Летсплеи по ночам',
+    moon:'#c8f0ff', buildingHue:200, weather:'stars', particleColor:'#5ce1ff' },
+  { name:'Ночной стрим', desc:'Летсплеи по ночам',
     skyTop:'#050515', skyMid:'#0a0a2a', skyBot:'#000005',
     groundTop:'#0a0a2a', groundBot:'#000005',
     horizon:'#7c5cff', accent:'#7c5cff', accent2:'#00ffaa',
-    moon:'#e0e0ff', buildingHue:240, weather:'rain', particleColor:'#7c5cff'
-  },
-  {
-    name: 'Мрачный Брайн', desc: 'После Последней кнопки 2',
+    moon:'#e0e0ff', buildingHue:240, weather:'rain', particleColor:'#7c5cff' },
+  { name:'Мрачный Брайн', desc:'После Последней кнопки 2',
     skyTop:'#0a0a0a', skyMid:'#1a1a1a', skyBot:'#000000',
     groundTop:'#1a1a1a', groundBot:'#000000',
     horizon:'#666666', accent:'#888888', accent2:'#444444',
-    moon:'#aaaaaa', buildingHue:0, weather:'ash', particleColor:'#888888'
-  },
-  {
-    name: 'Кибер-офис', desc: 'Офис YouTube и киборг-убийца',
+    moon:'#aaaaaa', buildingHue:0, weather:'ash', particleColor:'#888888' },
+  { name:'Кибер-офис', desc:'Офис YouTube и киборг-убийца',
     skyTop:'#050818', skyMid:'#0a1235', skyBot:'#0a0820',
     groundTop:'#1a2a5a', groundBot:'#050818',
     horizon:'#00e5ff', accent:'#00e5ff', accent2:'#ff00e5',
-    moon:'#c8f0ff', buildingHue:210, weather:'matrix', particleColor:'#00e5ff'
-  },
-  {
-    name: 'Финальная кнопка', desc: 'Бриллиантовая кнопка YouTube',
+    moon:'#c8f0ff', buildingHue:210, weather:'matrix', particleColor:'#00e5ff' },
+  { name:'Финальная кнопка', desc:'Бриллиантовая кнопка YouTube',
     skyTop:'#2a1a4a', skyMid:'#4a2a6a', skyBot:'#1a0a2a',
     groundTop:'#4a2a6a', groundBot:'#1a0a2a',
     horizon:'#ffe066', accent:'#ffe066', accent2:'#ff5ecd',
-    moon:'#fff0c8', buildingHue:280, weather:'diamonds', particleColor:'#ffe066'
-  }
+    moon:'#fff0c8', buildingHue:280, weather:'diamonds', particleColor:'#ffe066' }
 ];
 
 let currentThemeIndex = 0;
 let lastThemeMilestone = 0;
 
-/* ---------- Препятствия ---------- */
 const OBSTACLE_TYPES = [
   { type:'food',     label:'🍔', needs:'cook',   weight:24 },
   { type:'food',     label:'🍕', needs:'cook',   weight:20 },
@@ -511,7 +594,6 @@ function pickObstacle() {
   return OBSTACLE_TYPES[0];
 }
 
-/* ---------- Частицы / погода ---------- */
 let particles = [];
 let floatingTexts = [];
 let weatherItems = [];
@@ -527,7 +609,6 @@ function initWeather() {
   }
 }
 
-/* ---------- Фон ---------- */
 let bgStars = [];
 for (let i=0;i<90;i++){
   bgStars.push({ x: Math.random()*W, y: Math.random()*H*0.55, r: Math.random()*1.8+0.4, sp: Math.random()*0.6+0.15, tw: Math.random()*6 });
@@ -550,7 +631,6 @@ function initBuildingWindows() {
   }
 }
 
-/* ---------- Рекорды ---------- */
 const STORAGE_KEY = 'brian_maps_records_v3';
 function loadRecords() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
@@ -572,9 +652,7 @@ function bestScore() {
   return l.length ? l[0].score : 0;
 }
 
-/* ============================================================
-   ЗВУК
-   ============================================================ */
+/* ---------- Звук ---------- */
 let audioCtx = null;
 function beep(freq, dur=0.12, type='square', vol=0.08) {
   try {
@@ -594,9 +672,7 @@ function sfxBad(){ beep(150,0.3,'sawtooth',0.1); setTimeout(()=>beep(90,0.35,'sa
 function sfxHorror(){ beep(180,0.15,'sawtooth',0.06); setTimeout(()=>beep(300,0.1,'sawtooth',0.05),100); setTimeout(()=>beep(120,0.3,'sawtooth',0.07),200); }
 function sfxTheme(){ beep(440,0.08,'sine',0.06); setTimeout(()=>beep(660,0.08,'sine',0.06),80); setTimeout(()=>beep(880,0.12,'sine',0.06),160); }
 
-/* ============================================================
-   СБРОС / СТАРТ
-   ============================================================ */
+/* ---------- Сброс / старт ---------- */
 function resetGame() {
   score = 0; lives = 3; speed = 3.0; distance = 0;
   obstacles = []; particles = []; floatingTexts = [];
@@ -621,6 +697,7 @@ function startGame() {
   document.getElementById('themeBadge').classList.add('show');
   setTimeout(()=>document.getElementById('hint').classList.remove('show'), 2500);
   setButtonsEnabled(true);
+  haptic('light');
 }
 
 function showScreen(id) {
@@ -628,9 +705,7 @@ function showScreen(id) {
   if (id) document.getElementById(id).classList.remove('hidden');
 }
 
-/* ============================================================
-   УПРАВЛЕНИЕ
-   ============================================================ */
+/* ---------- Управление ---------- */
 const btnJump   = document.getElementById('btnJump');
 const btnCook   = document.getElementById('btnCook');
 const btnHorror = document.getElementById('btnHorror');
@@ -660,6 +735,7 @@ function doJump() {
   player.jumping = true;
   player.vy = player.jumpPower;
   sfxJump();
+  haptic('light');
   spawnParticles(player.x, player.y, THEMES[currentThemeIndex].particleColor, 10);
 }
 
@@ -668,6 +744,7 @@ function doCook() {
   player.action = 'cook';
   player.actionTimer = player.actionDuration;
   sfxGood();
+  haptic('medium');
   spawnParticles(player.x, player.y-44, '#ff8a3d', 16);
 }
 
@@ -676,12 +753,11 @@ function doHorror() {
   player.action = 'horror';
   player.actionTimer = player.actionDuration;
   sfxHorror();
+  haptic('medium');
   spawnParticles(player.x, player.y-44, '#b06bff', 16);
 }
 
-/* ============================================================
-   ОБНОВЛЕНИЕ
-   ============================================================ */
+/* ---------- Обновление ---------- */
 function update() {
   if (state !== STATE.PLAY) return;
 
@@ -698,6 +774,7 @@ function update() {
     currentThemeIndex = milestone % THEMES.length;
     updateThemeBadge();
     sfxTheme();
+    haptic('success');
     spawnParticles(W/2, H/2, THEMES[currentThemeIndex].accent, 30);
   }
 
@@ -760,12 +837,14 @@ function update() {
         score += 15;
         spawnParticles(o.x + o.w/2, o.y - o.h/2, '#5ce1ff', 20);
         sfxGood();
+        haptic('success');
         showFloatingText('+15', o.x + o.w/2, o.y - o.h - 10, '#5ce1ff');
       } else {
         lives--;
         shake = 16;
         spawnParticles(o.x + o.w/2, o.y - o.h/2, '#ff4d6d', 28);
         sfxBad();
+        haptic('error');
         showFloatingText('-1 ❤️', o.x + o.w/2, o.y - o.h - 10, '#ff4d6d');
         updateHUD();
         if (lives <= 0) { gameOver(); return; }
@@ -808,9 +887,7 @@ function updateThemeBadge() {
   badge.style.color = t.accent;
 }
 
-/* ============================================================
-   ЧАСТИЦЫ
-   ============================================================ */
+/* ---------- Частицы ---------- */
 function spawnParticles(x, y, color, count) {
   for (let i=0;i<count;i++){
     const a = Math.random()*Math.PI*2;
@@ -822,14 +899,11 @@ function spawnParticles(x, y, color, count) {
     });
   }
 }
-
 function showFloatingText(text, x, y, color) {
   floatingTexts.push({ text, x, y, color, life: 50 });
 }
 
-/* ============================================================
-   ОТРИСОВКА: ФОН
-   ============================================================ */
+/* ---------- Фон ---------- */
 function drawBackground() {
   const T = THEMES[currentThemeIndex];
 
@@ -926,9 +1000,7 @@ function hexToRgba(hex, a) {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-/* ============================================================
-   ОТРИСОВКА: BRIAN MAPS
-   ============================================================ */
+/* ---------- Персонаж ---------- */
 function drawPlayer() {
   const T = THEMES[currentThemeIndex];
   const px = player.x;
@@ -1157,9 +1229,7 @@ function roundRect(x, y, w, h, r) {
   ctx.closePath();
 }
 
-/* ============================================================
-   ОТРИСОВКА: ПРЕПЯТСТВИЯ
-   ============================================================ */
+/* ---------- Препятствия ---------- */
 function drawObstacles() {
   const T = THEMES[currentThemeIndex];
   for (const o of obstacles) {
@@ -1296,9 +1366,7 @@ function drawObstacles() {
   }
 }
 
-/* ============================================================
-   ЧАСТИЦЫ / ТЕКСТЫ / ПОГОДА
-   ============================================================ */
+/* ---------- Частицы / тексты / погода ---------- */
 function drawParticles() {
   for (const p of particles) {
     ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1409,9 +1477,7 @@ function drawDamageFlash() {
   }
 }
 
-/* ============================================================
-   ГЛАВНЫЙ ЦИКЛ
-   ============================================================ */
+/* ---------- Главный цикл ---------- */
 function loop() {
   if (state === STATE.PLAY) update();
 
@@ -1447,9 +1513,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ============================================================
-   КОНЕЦ ИГРЫ
-   ============================================================ */
+/* ---------- Конец игры ---------- */
 function gameOver() {
   state = STATE.OVER;
   document.getElementById('hud').classList.remove('show');
@@ -1457,19 +1521,20 @@ function gameOver() {
   document.getElementById('hint').classList.remove('show');
   document.getElementById('themeBadge').classList.remove('show');
   setButtonsEnabled(false);
+  haptic('error');
 
-  document.getElementById('finalScore').textContent = Math.floor(score);
-  document.getElementById('bestScore').textContent = Math.max(bestScore(), Math.floor(score));
+  const finalScore = Math.floor(score);
+  document.getElementById('finalScore').textContent = finalScore;
+  document.getElementById('bestScore').textContent = Math.max(bestScore(), finalScore);
 
   const input = document.getElementById('nameInput');
-  input.value = localStorage.getItem('brian_maps_last_name') || 'Brian';
+  input.value = localStorage.getItem('brian_maps_last_name')
+    || (TG_USER?.first_name ? TG_USER.first_name.slice(0,14) : 'Brian');
 
   showScreen('overScreen');
 }
 
-/* ============================================================
-   РЕКОРДЫ
-   ============================================================ */
+/* ---------- Рекорды ---------- */
 function renderRecords() {
   const list = loadRecords();
   const box = document.getElementById('recordsBox');
@@ -1496,25 +1561,26 @@ function escapeHtml(s) {
   }[m]));
 }
 
-/* ============================================================
-   КНОПКИ
-   ============================================================ */
+/* ---------- Кнопки ---------- */
 function bindTap(el, fn) {
   let used = false;
   el.addEventListener('pointerdown', (e)=>{ e.preventDefault(); used = true; fn(); });
   el.addEventListener('click', (e)=>{ e.preventDefault(); if (!used) fn(); used = false; });
 }
+
 bindTap(document.getElementById('btnStart'), startGame);
 
 bindTap(document.getElementById('btnRecords'), ()=>{
   renderRecords();
   state = STATE.RECORDS;
   showScreen('recordsScreen');
+  haptic('light');
 });
 
 bindTap(document.getElementById('btnBack'), ()=>{
   state = STATE.MENU;
   showScreen('menuScreen');
+  haptic('light');
 });
 
 bindTap(document.getElementById('btnRestart'), ()=>{ startGame(); });
@@ -1522,24 +1588,31 @@ bindTap(document.getElementById('btnRestart'), ()=>{ startGame(); });
 bindTap(document.getElementById('btnToMenu'), ()=>{
   state = STATE.MENU;
   showScreen('menuScreen');
+  haptic('light');
 });
 
 bindTap(document.getElementById('btnSave'), ()=>{
   const input = document.getElementById('nameInput');
   const name = input.value.trim() || 'Аноним';
+  const sc = Math.floor(score);
   localStorage.setItem('brian_maps_last_name', name);
-  addRecord(name, Math.floor(score));
+  addRecord(name, sc);
   document.getElementById('bestScore').textContent = bestScore();
+
+  // Отправляем результат боту (если открыто как Telegram Web App)
+  sendScoreToBot(sc);
+
   const btn = document.getElementById('btnSave');
   btn.textContent = '✅ СОХРАНЕНО';
   btn.disabled = true;
+  haptic('success');
   setTimeout(()=>{
     btn.textContent = '💾 СОХРАНИТЬ';
     btn.disabled = false;
   }, 1500);
 });
 
-/* Запрет двойного тапа / зума на iOS */
+/* Запрет двойного тапа / зума */
 let lastTouchEnd = 0;
 document.addEventListener('touchend', (e)=>{
   const now = Date.now();
@@ -1550,6 +1623,7 @@ document.addEventListener('touchend', (e)=>{
 /* ============================================================
    СТАРТ
    ============================================================ */
+initTelegram();
 initBuildingWindows();
 initWeather();
 loop();
